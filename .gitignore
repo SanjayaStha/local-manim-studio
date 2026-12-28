@@ -1,1 +1,5 @@
 manimation/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+projects/*/renders/

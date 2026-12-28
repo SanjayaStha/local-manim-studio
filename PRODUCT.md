@@ -16,7 +16,7 @@ The product prioritizes correct, understandable visual explanations over animati
 ## Local production requirements
 
 - Production runs on Windows 11 with Python 3.12, Manim Community Edition, and FFmpeg.
-- All runtime AI inference uses local Ollama models. The initial configured roles are Qwen2.5-Coder 7B for text/code work and Qwen2.5-VL 3B for visual inspection; identifiers remain configurable.
+- All runtime AI inference uses local Ollama models. The default text/code model is `qwen2.5-coder:7b` and the default visual-inspection model is `qwen2.5vl:3b`; both identifiers must remain configurable.
 - Models must be present locally before offline production. A missing Ollama service or model is an explicit error, never a reason to use a cloud provider.
 - GitHub Copilot is a development assistant only. The product must not depend on Copilot.
 - No cloud AI APIs, uploads, remote rendering, Docker, database, or frontend framework are part of the initial product.
@@ -53,4 +53,4 @@ The CLI is the initial user interface. The workflow must be restartable from per
 
 ## Current project status
 
-Phase 0 is an audit and documentation phase only. The repository has no implemented application, dependency manifest, or renderable Manim scene yet. No animation generator or future-phase module is included in this phase.
+Phase 0 documented the product and proposed architecture. Phase 1 now provides a Python 3.12 project, a manually authored Java variable-assignment Manim scene, preview/final rendering commands, FFprobe/FFmpeg validation, focused tests, and setup documentation. The sample final render is 1920x1080 at 30 FPS. Ollama models are installed locally, but the application does not yet integrate with Ollama.

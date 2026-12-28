@@ -1,0 +1,17 @@
+[project]
+name = "local-manim-studio"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "manim>=0.22.1,<0.23",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "ruff>=0.17.8,<0.18",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

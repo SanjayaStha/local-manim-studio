@@ -2,7 +2,7 @@
 
 ## Status and boundaries
 
-This is the proposed architecture, not a claim about implemented software. Phase 0 found only the documentation and empty top-level scaffold directories; the application, package metadata, configuration files, tests, and render pipeline do not exist yet. Directories and modules below are to be created only when the corresponding phase needs them.
+This is the proposed long-term architecture, with the Phase 1 rendering foundation implemented. The root project targets Python 3.12 with Manim CE 0.22.1. A manual Java variable-assignment scene renders via Cairo through `studio.render`; `studio.video` validates FFprobe metadata and FFmpeg decoding. Ollama model availability was verified in Phase 0, but no model config file or Ollama client is implemented. Planning, orchestration, scene generation, visual QA, repair, and assembly remain future phases. The disposable nested `manimation/` test project was removed after the root environment was verified.
 
 The application is a local Python CLI. It uses filesystem artifacts and JSON/YAML/Markdown; it does not introduce a database, web frontend, Docker, cloud inference, or synthetic speech.
 
@@ -22,6 +22,10 @@ Topic
 ```
 
 The storyboard is the source of truth for scene content, order, learning objective, timing estimates, visual states, animation steps, narration references, and QA assertions. Invalid storyboards must stop code generation.
+
+### Phase 1 rendering path
+
+The retained sample source is `projects/java-variable-assignment/scene.py`. `python -m studio.render --quality preview` uses Manim's Cairo renderer with a low-quality 864x486, 15 FPS preset. `python -m studio.render --quality final` uses Cairo at 1920x1080, 30 FPS. Each quality writes to a separate directory under `projects/java-variable-assignment/renders/`, then requires FFprobe metadata validation and a complete FFmpeg decode before reporting success. Render subprocesses use argument lists, a bounded timeout, and explicit error reporting.
 
 ## Component responsibilities
 
@@ -45,8 +49,8 @@ The orchestrator should persist transitions such as `CREATED`, `PLANNING`, `STOR
 ### Local AI boundary
 
 - The default Ollama base URL is configurable and local (normally `http://127.0.0.1:11434`).
-- Coding/text and vision model identifiers are configurable; do not assume installed models.
-- Check service/model availability explicitly and report actionable failures.
+- `config/model_config.yaml` will hold model identifiers and the local base URL. Initial model defaults are `qwen2.5-coder:7b` for text/code and `qwen2.5vl:3b` for image inspection; both IDs must be overridable in configuration.
+- Check service/model availability explicitly and report actionable failures; the Phase 0 environment check verified both installed IDs and successful local inference.
 - Never silently fall back to a hosted model. Production AI must not access the internet.
 - Run coding and vision models sequentially by default to fit available memory.
 
