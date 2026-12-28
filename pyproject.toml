@@ -3,7 +3,10 @@ name = "local-manim-studio"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "httpx>=0.27,<1",
     "manim>=0.22.1,<0.23",
+    "pydantic>=2.8,<3",
+    "pyyaml>=6,<7",
 ]
 
 [dependency-groups]
@@ -15,3 +18,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-m 'not integration'"
+markers = [
+    "integration: tests requiring the locally running Ollama service and installed models",
+]

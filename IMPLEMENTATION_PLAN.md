@@ -31,7 +31,7 @@
 | Ollama inference | Sequential local `/api/generate` requests returned `READY` for both models; a local image request to `qwen2.5vl:3b` correctly identified a red square |
 | VS Code | 1.151.1, x64 |
 | Git | 2.45.1.windows.1; workspace root is initialized on `main` with no commits. Nested test repository removed. |
-| Python packages checked | Manim, pytest, and Ruff are in the root project environment. Pydantic, OpenCV (`cv2`), and PyYAML are not installed; these are later-phase dependencies. |
+| Python packages checked | At the Phase 0 audit, Manim, pytest, and Ruff were in the root project environment; Pydantic, OpenCV (`cv2`), and PyYAML were absent. Phase 2 has since added Pydantic and PyYAML; OpenCV remains deferred. |
 | LaTeX | `latex`, `pdflatex`, and `xelatex` commands are present; their versions were not tested |
 | MSYS2 / pkg-config | Not found |
 
@@ -51,7 +51,7 @@
 
 2. FFmpeg and FFprobe are installed and passed local encode/probe/decode checks. No installation action is needed based on this audit.
 
-3. Pydantic, PyYAML, and OpenCV are later-phase dependencies, not Phase 1 prerequisites. Do not install them yet. Pillow is included transitively with Manim in the project environment.
+3. OpenCV remains a later-phase dependency. Phase 2 added Pydantic and PyYAML for configuration/response validation; Pillow remains included transitively with Manim.
 
 ## Phase 1 — Manim foundation
 
@@ -71,13 +71,45 @@
 - [x] The report records executed commands and evidence; render claims include checked process exit and output metadata.
 - [x] No cloud AI, Docker, or unrelated dependencies were introduced.
 
-**Phase 1 status:** Complete. Commands are documented in `README.md`. The retained final output is `projects/java-variable-assignment/renders/final/videos/scene/1080p30/JavaVariableAssignment.mp4`; preview output is under `projects/java-variable-assignment/renders/previews/`. Unit tests: 14 passed. Ruff: all checks passed. Do not proceed to Phase 2 without explicit approval.
+**Phase 1 status:** Complete before Phase 2 approval. The retained final output is `projects/java-variable-assignment/renders/final/videos/scene/1080p30/JavaVariableAssignment.mp4`; preview output is under `projects/java-variable-assignment/renders/previews/`. Phase 1 had 14 passing unit tests and clean Ruff checks.
+
+## Phase 2 — Local AI foundation
+
+**Status:** Implemented and verified. Phase 2 adds only the local Ollama client infrastructure; no educational planning or content generation was started.
+
+**Implemented:** Validated loopback-only YAML configuration with an endpoint environment override; configurable text/vision model tags; a timeout/retry-aware HTTPX Ollama client; local model discovery; text and base64 image requests; role and modality enforcement; bounded JSON/Pydantic response validation; safe Markdown prompt templates; and the `studio.cli doctor` command. The client does not use proxies, cloud services, automatic downloads, or provider fallback.
+
+**Verification:** `uv sync --locked` and `uv run --locked python -m studio.cli doctor` passed. The default suite reports 70 passed and 1 integration test deselected; the explicit local integration suite reports 1 passed and 70 deselected. The integration test generated a structured text response accepted by a Pydantic model and received a response identifying a locally supplied red square. Ruff reported no findings.
+
+**Dependencies added:** HTTPX 0.29.0, Pydantic 2.14.4, and PyYAML 6.0.5, constrained in `pyproject.toml` and pinned by `uv.lock`.
+
+### Phase 2 acceptance criteria
+
+- [x] YAML configuration loads and Pydantic rejects invalid endpoints, role types, and unknown fields.
+- [x] The client connects only to loopback HTTP; local endpoint override is supported.
+- [x] Both configured model tags are detected through the local Ollama API.
+- [x] Planner and coder resolve to configured text models.
+- [x] Vision resolves to the configured vision model.
+- [x] Actual text inference succeeded with `qwen2.5-coder:7b`.
+- [x] Actual image inference succeeded with `qwen2.5vl:3b`.
+- [x] Actual model JSON output parsed and validated against a Pydantic model; unit tests cover malformed, incomplete, fenced, oversized, and schema-invalid responses.
+- [x] Prompt template loading, substitutions, missing/empty values, and path validation are tested.
+- [x] HTTP errors, connection errors, timeouts, retry limits, and malformed API responses are tested.
+- [x] Cloud fallback is rejected by configuration; runtime has no alternate provider or model-download path.
+- [x] Phase 1 regression tests pass in the default suite.
+- [x] Unit and local integration tests pass; the integration test is separately marked.
+- [x] README, architecture, and implementation plan document only implemented functionality.
+
+### Phase 2 boundaries
+
+- Prompt templates are generic infrastructure only. Topic analysis, lesson planning, storyboard/narration generation, Manim code generation, visual QA, repair, and assembly remain deferred.
+- `doctor` distinguishes service availability, installed model tags, and required versus optional tags. It does not claim that a model works from a tag alone; real inference is exercised by the explicit integration suite.
+- Integration tests are marked `integration` and use only the local Ollama endpoint. They skip only when the local service or required local model tags are unavailable.
 
 ## Remaining phases
 
 | Phase | Deliverable | Exit criterion |
 |---|---|---|
-| 2. Ollama integration | Local client, configurable models/timeouts, structured response validation, environment doctor | Local Ollama generates a structured response that validates; connection/model failures are explicit and no cloud fallback exists. |
 | 3. Educational planning | Topic analysis, problem-first lesson plan, storyboard models/schema/generation, narration document | Java recursion produces a technically reviewed, validated storyboard and aligned narration. |
 | 4. Manim generation | Storyboard-driven independent scene generation, reusable visual components, scene rendering and assembly foundation | A short Java recursion animation is generated as ordered scenes from a validated storyboard. |
 | 5. Visual QA | Frame extraction/contact sheets, technical checks, geometric heuristics, Ollama vision inspection and reports | Rendered scenes have structured, evidence-backed inspection results tied to storyboard objectives. |
@@ -86,6 +118,6 @@
 
 Each phase is implemented and reported independently. Wait for explicit approval before starting the next phase.
 
-## Phase 2+ dependency policy
+## Future dependency policy
 
-Add packages at the phase that uses them: local HTTP/client support for Ollama; Pydantic, JSON Schema, and PyYAML for planning/configuration; Pillow/OpenCV for frame and image analysis. Keep pytest and Ruff as development tools. Do not add a database, frontend framework, agent framework, synthetic-voice dependency, or cloud client.
+Add packages only when needed: JSON Schema for portable storyboard validation and Pillow/OpenCV for frame and image analysis. Keep pytest and Ruff as development tools. Do not add a database, frontend framework, agent framework, synthetic-voice dependency, or cloud client.

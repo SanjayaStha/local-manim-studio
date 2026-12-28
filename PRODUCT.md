@@ -53,4 +53,4 @@ The CLI is the initial user interface. The workflow must be restartable from per
 
 ## Current project status
 
-Phase 0 documented the product and proposed architecture. Phase 1 now provides a Python 3.12 project, a manually authored Java variable-assignment Manim scene, preview/final rendering commands, FFprobe/FFmpeg validation, focused tests, and setup documentation. The sample final render is 1920x1080 at 30 FPS. Ollama models are installed locally, but the application does not yet integrate with Ollama.
+Phase 0 documented the product and proposed architecture. Phase 1 provides a Python 3.12 project, a manually authored Java variable-assignment Manim scene, preview/final rendering commands, FFprobe/FFmpeg validation, and focused tests. Phase 2 adds validated local Ollama configuration and text/vision client infrastructure, role routing, structured response validation, prompt templates, and an environment doctor. It does not yet implement educational planning, storyboard generation, narration, generated Manim scenes, visual QA, repair, or video assembly.

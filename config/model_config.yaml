@@ -1,0 +1,25 @@
+ollama:
+  base_url: "http://localhost:11434"
+  timeout_seconds: 180
+  connect_timeout_seconds: 10
+  max_retries: 2
+  retry_delay_seconds: 2
+  cloud_fallback: false
+
+models:
+  planner:
+    name: "qwen2.5-coder:7b"
+    type: "text"
+    required: true
+  coder:
+    name: "qwen2.5-coder:7b"
+    type: "text"
+    required: true
+  vision:
+    name: "qwen2.5vl:3b"
+    type: "vision"
+    required: true
+
+runtime:
+  unload_after_request: false
+  sequential_model_execution: true

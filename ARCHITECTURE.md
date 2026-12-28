@@ -2,7 +2,7 @@
 
 ## Status and boundaries
 
-This is the proposed long-term architecture, with the Phase 1 rendering foundation implemented. The root project targets Python 3.12 with Manim CE 0.22.1. A manual Java variable-assignment scene renders via Cairo through `studio.render`; `studio.video` validates FFprobe metadata and FFmpeg decoding. Ollama model availability was verified in Phase 0, but no model config file or Ollama client is implemented. Planning, orchestration, scene generation, visual QA, repair, and assembly remain future phases. The disposable nested `manimation/` test project was removed after the root environment was verified.
+This is the proposed long-term architecture, with the Phase 1 renderer and Phase 2 local Ollama foundation implemented. The root project targets Python 3.12 with Manim CE 0.22.1. A manual Java variable-assignment scene renders via Cairo through `studio.render`; `studio.video` validates FFprobe metadata and FFmpeg decoding. Phase 2 adds validated local Ollama configuration, text/vision requests, role routing, structured response validation, prompt templates, and `studio.cli doctor`. Planning, orchestration, scene generation, visual QA, repair, and assembly remain future phases. The disposable nested `manimation/` test project was removed after the root environment was verified.
 
 The application is a local Python CLI. It uses filesystem artifacts and JSON/YAML/Markdown; it does not introduce a database, web frontend, Docker, cloud inference, or synthetic speech.
 
@@ -27,6 +27,14 @@ The storyboard is the source of truth for scene content, order, learning objecti
 
 The retained sample source is `projects/java-variable-assignment/scene.py`. `python -m studio.render --quality preview` uses Manim's Cairo renderer with a low-quality 864x486, 15 FPS preset. `python -m studio.render --quality final` uses Cairo at 1920x1080, 30 FPS. Each quality writes to a separate directory under `projects/java-variable-assignment/renders/`, then requires FFprobe metadata validation and a complete FFmpeg decode before reporting success. Render subprocesses use argument lists, a bounded timeout, and explicit error reporting.
 
+### Phase 2 local AI path
+
+`config/model_config.yaml` defines the local endpoint, request/connect timeouts, retry policy, required model roles, and sequential runtime policy. `LOCAL_MANIM_OLLAMA_BASE_URL` may override the endpoint but Pydantic validation only permits loopback HTTP. The HTTPX client disables environment proxies and contacts only that validated endpoint; there are no provider alternatives or model-pull operations.
+
+`studio.ai.ollama_client` exposes local model discovery, non-streaming text generation, and base64-encoded local image analysis. `studio.ai.model_router` maps planner/coder/vision roles and checks installed tags before inference. `studio.ai.response_validator` parses bounded JSON and optionally validates it with a caller-provided Pydantic model. `studio.ai.prompt_manager` loads bounded Markdown templates with explicit substitutions. These are infrastructure interfaces only; they do not plan lessons or generate storyboards or Manim source.
+
+`python -m studio.cli doctor` checks Python/configuration, the local Ollama endpoint and configured tags, Manim, FFmpeg, and FFprobe. Tag availability is not represented as a successful inference; the explicitly marked integration test performs real text and image inference against local models.
+
 ## Component responsibilities
 
 | Component | Responsibility |
@@ -48,11 +56,11 @@ The orchestrator should persist transitions such as `CREATED`, `PLANNING`, `STOR
 
 ### Local AI boundary
 
-- The default Ollama base URL is configurable and local (normally `http://127.0.0.1:11434`).
-- `config/model_config.yaml` will hold model identifiers and the local base URL. Initial model defaults are `qwen2.5-coder:7b` for text/code and `qwen2.5vl:3b` for image inspection; both IDs must be overridable in configuration.
-- Check service/model availability explicitly and report actionable failures; the Phase 0 environment check verified both installed IDs and successful local inference.
+- The default Ollama base URL is `http://localhost:11434`; it is configurable in `config/model_config.yaml` or through `LOCAL_MANIM_OLLAMA_BASE_URL`.
+- Planner/coder use configurable `qwen2.5-coder:7b` defaults; vision uses configurable `qwen2.5vl:3b`. Model tags are checked through the local tags API and are never downloaded automatically.
+- The client distinguishes connection, timeout, HTTP, malformed response, and missing-model failures. Required/optional model tags are reported as FAIL/WARN by the doctor.
 - Never silently fall back to a hosted model. Production AI must not access the internet.
-- Run coding and vision models sequentially by default to fit available memory.
+- Run coding and vision inference sequentially by default to fit available memory; model unloading after every request is disabled by default.
 
 ## Proposed project structure
 
